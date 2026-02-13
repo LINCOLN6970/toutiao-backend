@@ -1,0 +1,11 @@
+fastapi
+azure-functions>=1.18.0
+uvicorn
+httpx
+beautifulsoup4
+
+SQLAlchemy>=2.0
+aiomysql
+pydantic
+python-dotenv
+redis>=4.5.0

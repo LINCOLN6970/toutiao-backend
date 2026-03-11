@@ -3,7 +3,9 @@ from typing import Optional
 
 from sqlalchemy import DateTime, Index, Text, ForeignKey
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
-from sqlalchemy import Integer, String
+from sqlalchemy import Integer, String, Boolean
+
+
 
 
 class Base(DeclarativeBase):
@@ -37,7 +39,8 @@ class News(Base):
     # 创建索引：提升查询速度 → 添加目录
     __table_args__ = (
         Index('fk_news_category_idx', 'category_id'),  # 高频查询场景
-        Index('idx_publish_time', 'publish_time')  # 按发布时间排序
+        Index('idx_publish_time', 'publish_time'),  # 按发布时间排序
+        Index('idx_external_id', 'external_id')
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True, comment="新闻ID")
@@ -49,6 +52,11 @@ class News(Base):
     category_id: Mapped[int] = mapped_column(Integer, ForeignKey('news_category.id'), nullable=False, comment="分类ID")
     views: Mapped[int] = mapped_column(Integer, default=0, nullable=False, comment="浏览量")
     publish_time: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, comment="发布时间")
+    external_id: Mapped[Optional[str]] = mapped_column(String(1000), comment="第三方新闻唯一标识")
+    link: Mapped[Optional[str]] = mapped_column(String(500), comment="原始新闻链接")    
+    source: Mapped[str] = mapped_column(String(20), default="local", nullable=False, comment="新闻来源")
+    is_external: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False, comment="是否为外部新闻")
+
 
     def __repr__(self):
         return f"<News(id={self.id}, title='{self.title}', views={self.views})>"

@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from crud import news as news_crud
 
 logger = logging.getLogger(__name__)
+AUTHOR_MAX_LENGTH = 50
 
 
 NOISE_PATTERNS = [
@@ -119,7 +120,7 @@ def _build_payload(normalized: dict, category_id: int, source: str) -> Optional[
         "description": _truncate(normalized.get("description", ""), 500) or "",
         "content": normalized.get("content", "") or "",
         "image": _truncate(normalized.get("image"), 255),
-        "author": _truncate(normalized.get("author", "Crawler"), 255),
+        "author": _truncate(normalized.get("author", "Crawler"), AUTHOR_MAX_LENGTH),
         "publish_time": _parse_publish_time(normalized.get("publish_time_raw")),
         "link": _truncate(normalized.get("link"), 500),
         "source": _truncate(f"crawler:{source}", 20) or "crawler",

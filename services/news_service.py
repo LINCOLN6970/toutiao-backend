@@ -11,6 +11,7 @@ from crud import news as news_crud
 logger = logging.getLogger(__name__)
 API_KEY = os.getenv("NEWSAPI_API_KEY", "").strip()
 url = "https://newsapi.ai/api/v1/article/getArticles"
+AUTHOR_MAX_LENGTH = 50
 
 
 def _truncate(value: Optional[str], max_length: int) -> Optional[str]:
@@ -146,7 +147,7 @@ def normalize_external_article_for_db(
         "description": body[:500],
         "content": body,
         "image": _truncate(image, 255),
-        "author": (_normalize_author(article) or "")[:255],
+        "author": _truncate(_normalize_author(article) or "", AUTHOR_MAX_LENGTH),
         "publish_time": _parse_publish_time(article.get("dateTime")),
         "link": _truncate(link, 500),
         "source": "external"[:20],

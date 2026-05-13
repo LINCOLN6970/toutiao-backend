@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from crud import news as news_crud
 
 logger = logging.getLogger(__name__)
+AUTHOR_MAX_LENGTH = 50
 
 
 NOISE_PATTERNS = [
@@ -119,7 +120,7 @@ def _build_payload(normalized: dict, category_id: int, source: str) -> Optional[
         "description": _truncate(normalized.get("description", ""), 500) or "",
         "content": normalized.get("content", "") or "",
         "image": _truncate(normalized.get("image"), 255),
-        "author": _truncate(normalized.get("author", "Crawler"), 255),
+        "author": _truncate(normalized.get("author", "Crawler"), AUTHOR_MAX_LENGTH),
         "publish_time": _parse_publish_time(normalized.get("publish_time_raw")),
         "link": _truncate(normalized.get("link"), 500),
         "source": _truncate(f"crawler:{source}", 20) or "crawler",
@@ -215,7 +216,8 @@ async def run_crawler_sync(
             ckey = str(category_id)
             result["categoryHits"][ckey] = result["categoryHits"].get(ckey, 0) + 1
 
-            status, _ = await news_crud.upsert_external_news(db, payload)
+            async with db.begin_nested():
+                status, _ = await news_crud.upsert_external_news(db, payload)
             if status == "created":
                 result["created"] += 1
             elif status == "updated":
@@ -224,7 +226,6 @@ async def run_crawler_sync(
                 result["skipped"] += 1
 
         except Exception as e:
-            await db.rollback()
             result["failed"].append(
                 {
                     "external_id": raw_item.get("url") or raw_item.get("link"),

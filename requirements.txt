@@ -22,4 +22,3 @@ typing-inspection==0.4.2
 typing_extensions==4.15.0
 uvicorn==0.41.0
 redis==7.3.0
-redis==5.2.1

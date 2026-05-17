@@ -222,7 +222,8 @@ async def sync_external_news(
         category_key = str(payload.get("category_id"))
         result["categoryHits"][category_key] = result["categoryHits"].get(category_key, 0) + 1
         try:
-            status, _ = await news_crud.upsert_external_news(db, payload)
+            async with db.begin_nested():
+                status, _ = await news_crud.upsert_external_news(db, payload)
             if status == "created":
                 result["created"] += 1
             elif status == "updated":
@@ -230,7 +231,6 @@ async def sync_external_news(
             else:
                 result["skipped"] += 1
         except Exception as e:
-            await db.rollback()
             result["failed"].append({
                 "external_id": payload.get("external_id"),
                 "error": str(e),

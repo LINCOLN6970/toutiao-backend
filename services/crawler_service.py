@@ -215,7 +215,8 @@ async def run_crawler_sync(
             ckey = str(category_id)
             result["categoryHits"][ckey] = result["categoryHits"].get(ckey, 0) + 1
 
-            status, _ = await news_crud.upsert_external_news(db, payload)
+            async with db.begin_nested():
+                status, _ = await news_crud.upsert_external_news(db, payload)
             if status == "created":
                 result["created"] += 1
             elif status == "updated":
@@ -224,7 +225,6 @@ async def run_crawler_sync(
                 result["skipped"] += 1
 
         except Exception as e:
-            await db.rollback()
             result["failed"].append(
                 {
                     "external_id": raw_item.get("url") or raw_item.get("link"),

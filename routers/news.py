@@ -264,18 +264,21 @@ async def sync_crawler_news_handler(
         except Exception:
             pass
 
-        # 记录最近一次状态
-        await redis_client.set(
-            f"crawler:sync:last:{source}",
-            json.dumps(jsonable_encoder({
-                "trigger": "manual",
-                "source": source,
-                "limit": limit,
-                "categoryId": category_id,
-                "result": result,
-                "time": datetime.now().isoformat(),
-            }))
-        )
+        # 记录最近一次状态；Redis 状态写入失败不应回滚已完成的数据库导入。
+        try:
+            await redis_client.set(
+                f"crawler:sync:last:{source}",
+                json.dumps(jsonable_encoder({
+                    "trigger": "manual",
+                    "source": source,
+                    "limit": limit,
+                    "categoryId": category_id,
+                    "result": result,
+                    "time": datetime.now().isoformat(),
+                }))
+            )
+        except Exception:
+            pass
 
     finally:
         if lock_acquired:
